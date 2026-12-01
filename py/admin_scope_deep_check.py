@@ -62,7 +62,7 @@ def main():
     from sklearn.ensemble import IsolationForest
     from scipy.stats import binom, norm as N
     mp = geo_mapper()
-    a = pd.read_excel(REPOS / "scope" / "data" / "AFRO_admin_data.xlsx", dtype=object); a.columns = [str(c) for c in a.columns]
+    a = pd.read_excel(REPOS / "refresh_dash_inputs" / "data" / "AFRO_admin_data.xlsx", dtype=object); a.columns = [str(c) for c in a.columns]
     for c in ("PopPolio", "TotalNbrVaccPolio", "CVPolio", "TotPop", "Total_Nbr_0doseVaccPolio_0_59M"): a[c] = pd.to_numeric(a[c], errors="coerce")
     a["date"] = pd.to_datetime(a["SIA_date"], errors="coerce"); a["rep"] = pd.to_datetime(a["Date_Report"], errors="coerce")
     a = a[a.PopPolio > 0].copy().reset_index(drop=True)
@@ -120,7 +120,7 @@ def main():
     rr.to_csv(OUT / "admin_rounding_by_country_year.csv", index=False)
 
     # B admin vs scope
-    s = pd.read_csv(REPOS / "scope" / "data" / "scope_.csv", low_memory=False); s["geo"] = mp(s.country, s.province, s.district); s["date"] = pd.to_datetime(s.round_start_date, errors="coerce")
+    s = pd.read_csv(REPOS / "refresh_dash_inputs" / "data" / "scope_.csv", low_memory=False); s["geo"] = mp(s.country, s.province, s.district); s["date"] = pd.to_datetime(s.round_start_date, errors="coerce")
     ok = a[a.geo.notna() & a.date.notna()].sort_values("date")[["geo", "date", "Country", "Response", "Round_Add", "PopPolio", "TotalNbrVaccPolio", "CVPolio"]]
     sp = s[s.geo.notna() & s.date.notna()].sort_values("date")[["geo", "date", "country", "response", "roundNumber"]].reset_index(drop=True)
     j = pd.merge_asof(sp, ok.rename(columns={"date": "adate"}).assign(date=lambda d: d.adate).sort_values("date"), on="date", by="geo", tolerance=pd.Timedelta(days=7), direction="nearest")
